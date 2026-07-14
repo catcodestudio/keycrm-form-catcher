@@ -126,3 +126,12 @@ fetch('/keycrm-catcher.php', {
 ## Вимоги
 
 PHP 7.4+ з розширенням cURL. Ніяких composer-залежностей.
+
+
+## 🔗 CatCode
+
+Модуль розробляє і підтримує студія **[CatCode](https://catcode.com.ua)**.
+
+- 📄 Сторінка модуля з документацією та ліцензією: **https://catcode.com.ua/modules/keycrm-form-catcher/**
+- 🧩 Усі наші модулі для OpenCart та WooCommerce: https://catcode.com.ua/modules/
+- ✉️ Підтримка: catcode.info@gmail.com
