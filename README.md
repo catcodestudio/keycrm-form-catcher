@@ -4,6 +4,8 @@
 
 **2 файли:** `keycrm-catcher.php` (серверний relay, ховає API-ключ) + `keycrm-forms.js` (біндиться до форм).
 
+Для WordPress є готовий плагін з інтеграцією Contact Form 7 — `wordpress/keycrm-form-catcher/` (див. розділ «WordPress + Contact Form 7» нижче).
+
 Автор: **CatCode** — https://catcode.com.ua
 
 ---
@@ -45,7 +47,7 @@ const KEYCRM_API_KEY = 'ваш_ключ';
 
 ### Поля, які розуміє relay
 
-`name`, `phone`, `email`, `comment`, `product`, а також будь-які `utm_*`. Телефон **або** email — обов'язковий. `page_url`, `referrer` і UTM-мітки JS додає сам: у режимі `order` стандартні UTM (`utm_source/medium/campaign/term/content`) передаються окремим об'єктом `marketing` (видно в аналітиці KeyCRM), решта — у коментар менеджеру.
+`name`, `phone`, `email`, `comment`, `type` (тип заявки — яку саме кнопку натиснув клієнт), `product`, `product_sku`, `product_price`, а також будь-які `utm_*`. Невідомі непорожні поля йдуть у коментар менеджеру своїми ж підписами. Телефон **або** email — обов'язковий. `page_url`, `referrer` і UTM-мітки JS додає сам: у режимі `order` стандартні UTM (`utm_source/medium/campaign/term/content`) передаються окремим об'єктом `marketing` (видно в аналітиці KeyCRM), решта — у коментар менеджеру.
 
 ---
 
@@ -77,6 +79,36 @@ const KEYCRM_API_KEY = 'ваш_ключ';
 - **Origin-перевірка**: впишіть свої домени в `KEYCRM_ALLOWED_ORIGINS` — і relay відхилятиме запити з чужих сайтів (плюс коректні CORS-заголовки тільки для ваших доменів).
 - **Валідація**: телефон або email обов'язковий, email перевіряється на формат.
 - **Лог**: вкажіть шлях у `KEYCRM_LOG_FILE` — писатимуться успіхи й помилки (зручно дебажити конфіг).
+
+---
+
+## Дубль заявки: email і Telegram
+
+Крім CRM, relay може продублювати кожну заявку:
+
+```php
+const KEYCRM_NOTIFY_EMAILS = 'sales@company.com, boss@company.com';
+const KEYCRM_MAIL_FROM     = 'Site <no-reply@company.com>';
+
+const KEYCRM_TG_TOKEN = '123456:AA...';        // бот з @BotFather
+const KEYCRM_TG_CHATS = '-1001234567890';      // кілька — через кому; тема форуму: -1001234567890:42
+```
+
+Порожнє значення = дубль вимкнено. Дублі йдуть незалежно від відповіді CRM — заявка не губиться, навіть якщо API недоступний.
+
+---
+
+## WordPress + Contact Form 7
+
+`wordpress/keycrm-form-catcher/` — плагін, який використовує те саме ядро (`keycrm-catcher.php` у режимі бібліотеки), але дані бере з CF7:
+
+- ролі полів визначаються за **типами тегів** CF7, тож працюють автоназви (`text-32`, `tel-635`, `email-278`);
+- на сторінці товару в заявку автоматично додається **назва і артикул товару** (з поля `product-id`/`product-name` форми або з URL сторінки — через WooCommerce);
+- у налаштуваннях: ключ, режим, вибір джерела зі списку KeyCRM, отримувачі email, Telegram і **тип заявки для кожної форми**;
+- журнал заявок в адмінці: що пішло в CRM, на пошту і в Telegram;
+- після кожної заявки викликається екшен `catcode_lead_captured` — його слухає [Telegram Order Notifications](https://catcode.com.ua/modules/telegram-order-notifications-for-woocommerce/) і шле повідомлення своїм шаблоном.
+
+Установка: закиньте папку `wordpress/keycrm-form-catcher` у `wp-content/plugins/`, активуйте, заповніть налаштування в «Налаштування → KeyCRM Form Catcher».
 
 ---
 
