@@ -1,5 +1,5 @@
 === CatCode Form Leads to KeyCRM for Contact Form 7 ===
-Contributors: catcode
+Contributors: catcodestudio
 Tags: contact form 7, crm, leads, keycrm, forms
 Requires at least: 6.2
 Tested up to: 7.0
