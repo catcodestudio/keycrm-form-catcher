@@ -3,7 +3,7 @@
  * Plugin Name: KeyCRM Form Catcher (Contact Form 7)
  * Plugin URI: https://catcode.com.ua/modules/keycrm-form-catcher/
  * Description: Заявки з форм Contact Form 7 → KeyCRM (джерело + тип заявки + товар з артикулом), з дублем на email і в Telegram. Журнал відправок в адмінці.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: CatCode
  * Author URI: https://catcode.com.ua
  * Requires PHP: 7.4
@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('KFCWP_VERSION', '1.1.0');
+define('KFCWP_VERSION', '1.2.0');
 define('KFCWP_FILE', __FILE__);
 define('KFCWP_DIR', plugin_dir_path(__FILE__));
 define('KFCWP_OPTION', 'kfcwp_settings');
@@ -114,9 +114,10 @@ function kfcwp_load_core()
     define('KEYCRM_TG_TOKEN', empty($settings['tg_enabled']) ? '' : (string) $settings['tg_token']);
     define('KEYCRM_TG_CHATS', empty($settings['tg_enabled']) ? '' : (string) $settings['tg_chats']);
 
-    // HTTP і пошта — через WordPress API, а не curl/mail().
-    $GLOBALS['kfc_http_callback'] = 'kfcwp_http_post_json';
-    $GLOBALS['kfc_mail_callback'] = 'kfcwp_mail';
+    // HTTP, пошта і захист від дубля — через WordPress API, а не curl/mail()/файли.
+    $GLOBALS['kfc_http_callback']   = 'kfcwp_http_post_json';
+    $GLOBALS['kfc_mail_callback']   = 'kfcwp_mail';
+    $GLOBALS['kfc_dedupe_callback'] = 'kfcwp_is_duplicate';
 
     require_once KFCWP_DIR . 'lib/keycrm-catcher.php';
 }
@@ -150,6 +151,67 @@ function kfcwp_http_post_json($url, array $payload, array $headers)
         (string) wp_remote_retrieve_body($response),
         '',
     ];
+}
+
+/**
+ * Атомарний захист від подвійного сабміту.
+ *
+ * `add_option()` тут не годиться — він робить SELECT, потім INSERT, тож два
+ * паралельні запити проходять обидва. `INSERT IGNORE` по унікальному
+ * `option_name` віддає 0 рядків тому, хто прийшов другим.
+ *
+ * @param string $hash   відбиток заявки
+ * @param int    $window вікно в секундах
+ * @return bool true = це дубль
+ */
+function kfcwp_is_duplicate($hash, $window)
+{
+    global $wpdb;
+
+    $now  = time();
+    $name = 'kfcwp_lock_' . $hash;
+
+    // Прибираємо протухлі локи, щоб wp_options не ріс.
+    $wpdb->query(
+        $wpdb->prepare(
+            "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s AND option_value < %d",
+            $wpdb->esc_like('kfcwp_lock_') . '%',
+            $now - max(3600, (int) $window)
+        )
+    );
+
+    $inserted = $wpdb->query(
+        $wpdb->prepare(
+            "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+            $name,
+            (string) $now
+        )
+    );
+
+    if ($inserted) {
+        return false;
+    }
+
+    $stamp = (int) $wpdb->get_var(
+        $wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $name)
+    );
+
+    // Лок є, але вже старший за вікно — це нова заявка. Мітку перебиває рівно
+    // один запит: умова на старе значення робить UPDATE взаємовиключним.
+    if ($stamp > 0 && ($now - $stamp) >= (int) $window) {
+        $won = $wpdb->query(
+            $wpdb->prepare(
+                "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
+                (string) $now,
+                $name,
+                (string) $stamp
+            )
+        );
+
+        return !$won;
+    }
+
+    return true;
 }
 
 function kfcwp_mail($recipients, $subject, $body, array $headers)

@@ -96,7 +96,7 @@ class KFCWP_Log
 
         $table = self::table();
 
-        return $wpdb->get_results($wpdb->prepare("SELECT * FROM {$table} ORDER BY id DESC LIMIT %d", $limit));
+        return $wpdb->get_results($wpdb->prepare('SELECT * FROM %i ORDER BY id DESC LIMIT %d', $table, $limit));
     }
 
     protected static function prune()
@@ -105,11 +105,11 @@ class KFCWP_Log
 
         $table = self::table();
         $edge  = (int) $wpdb->get_var(
-            $wpdb->prepare("SELECT id FROM {$table} ORDER BY id DESC LIMIT 1 OFFSET %d", self::KEEP_ROWS)
+            $wpdb->prepare('SELECT id FROM %i ORDER BY id DESC LIMIT 1 OFFSET %d', $table, self::KEEP_ROWS)
         );
 
         if ($edge > 0) {
-            $wpdb->query($wpdb->prepare("DELETE FROM {$table} WHERE id <= %d", $edge));
+            $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE id <= %d', $table, $edge));
         }
     }
 

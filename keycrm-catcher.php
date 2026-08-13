@@ -12,7 +12,7 @@
  *
  * (c) CatCode — https://catcode.com.ua
  *
- * @version 1.1.0
+ * @version 1.2.0
  */
 
 // ======================= КОНФІГ =======================
@@ -44,6 +44,10 @@ defined('KEYCRM_ALLOWED_ORIGINS') || define('KEYCRM_ALLOWED_ORIGINS', '');
 
 // Rate-limit: максимум заявок з одного IP за годину
 defined('KEYCRM_RATE_LIMIT') || define('KEYCRM_RATE_LIMIT', 10);
+
+// Вікно захисту від дубля, сек. Повторна заявка з тим самим вмістом у цьому
+// вікні не створює другу заявку в CRM і не шле другий лист. 0 = вимкнути.
+defined('KEYCRM_DEDUPE_WINDOW') || define('KEYCRM_DEDUPE_WINDOW', 300);
 
 // Файл-лог (шлях або '' щоб вимкнути). Пишуться і успіхи, і помилки.
 defined('KEYCRM_LOG_FILE') || define('KEYCRM_LOG_FILE', '');
@@ -147,8 +151,8 @@ function kfc_handle_request()
  * Повний цикл: валідація → KeyCRM → дублі (email, Telegram).
  *
  * @param array $data сирі поля форми
- * @return array{ok:bool, error:string, http_code:int, crm_id:string, lead:array,
- *               crm:array, mail:array, telegram:array}
+ * @return array{ok:bool, duplicate:bool, error:string, http_code:int, crm_id:string,
+ *               lead:array, crm:array, mail:array, telegram:array}
  */
 function kfc_process(array $data)
 {
@@ -158,6 +162,7 @@ function kfc_process(array $data)
     if ($validation !== '') {
         return [
             'ok'        => false,
+            'duplicate' => false,
             'error'     => $validation,
             'http_code' => 0,
             'crm_id'    => '',
@@ -165,6 +170,24 @@ function kfc_process(array $data)
             'crm'       => [],
             'mail'      => [],
             'telegram'  => [],
+        ];
+    }
+
+    // Подвійний сабміт (дабл-клік, ретрай ajax, повтор форми) не має створювати
+    // другу заявку в CRM і другий лист менеджеру.
+    if (kfc_is_duplicate($lead)) {
+        kfc_log('Duplicate submission skipped, hash ' . kfc_lead_hash($lead));
+
+        return [
+            'ok'        => true,
+            'duplicate' => true,
+            'error'     => '',
+            'http_code' => 0,
+            'crm_id'    => '',
+            'lead'      => $lead,
+            'crm'       => ['ok' => true, 'http_code' => 0, 'crm_id' => '', 'error' => '', 'payload' => [], 'body' => ''],
+            'mail'      => ['sent' => false, 'skipped' => true, 'to' => [], 'error' => ''],
+            'telegram'  => ['sent' => false, 'skipped' => true, 'error' => ''],
         ];
     }
 
@@ -194,6 +217,7 @@ function kfc_process(array $data)
 
     return [
         'ok'        => $crm['ok'],
+        'duplicate' => false,
         'error'     => $crm['ok'] ? '' : 'Не вдалося відправити заявку. Спробуйте пізніше.',
         'http_code' => $crm['http_code'],
         'crm_id'    => $crm['crm_id'],
@@ -354,6 +378,21 @@ function kfc_lead_fields(array $lead)
  */
 function kfc_send_to_crm(array $lead)
 {
+    $apiKey = trim(KEYCRM_API_KEY);
+
+    if ($apiKey === '' || $apiKey === 'PUT_YOUR_KEYCRM_API_KEY_HERE') {
+        kfc_log('CONFIG ERROR: KEYCRM_API_KEY не заданий');
+
+        return [
+            'ok'        => false,
+            'http_code' => 0,
+            'crm_id'    => '',
+            'error'     => 'Не задано API-ключ KeyCRM',
+            'payload'   => [],
+            'body'      => '',
+        ];
+    }
+
     if (KEYCRM_MODE === 'card') {
         if ((int) KEYCRM_PIPELINE_ID <= 0) {
             kfc_log('CONFIG ERROR: KEYCRM_MODE=card, але KEYCRM_PIPELINE_ID не задано');
@@ -610,6 +649,51 @@ function kfc_telegram_broadcast($text, $token = null, $chats = null)
 }
 
 // ===================== ДОПОМІЖНЕ =====================
+
+/**
+ * Відбиток заявки — за ним ловимо повторний сабміт того самого вмісту.
+ */
+function kfc_lead_hash(array $lead)
+{
+    $parts = [
+        $lead['type'], $lead['name'], $lead['phone'], $lead['email'],
+        $lead['comment'], $lead['product'], $lead['product_sku'], $lead['page_url'],
+    ];
+
+    return md5(implode('|', $parts));
+}
+
+/**
+ * Чи це повтор заявки у вікні KEYCRM_DEDUPE_WINDOW.
+ *
+ * Хост-CMS може підставити власне сховище через $GLOBALS['kfc_dedupe_callback']
+ * (WP робить це атомарним INSERT IGNORE у wp_options).
+ */
+function kfc_is_duplicate(array $lead)
+{
+    $window = (int) KEYCRM_DEDUPE_WINDOW;
+
+    if ($window <= 0) {
+        return false;
+    }
+
+    $hash = kfc_lead_hash($lead);
+
+    if (isset($GLOBALS['kfc_dedupe_callback']) && is_callable($GLOBALS['kfc_dedupe_callback'])) {
+        return (bool) call_user_func($GLOBALS['kfc_dedupe_callback'], $hash, $window);
+    }
+
+    $file = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'keycrm_dup_' . $hash . '.lock';
+
+    if (is_file($file) && (time() - (int) @filemtime($file)) < $window) {
+        return true;
+    }
+
+    @file_put_contents($file, (string) time(), LOCK_EX);
+    @touch($file);
+
+    return false;
+}
 
 function kfc_field(array $data, $key)
 {

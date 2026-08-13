@@ -26,12 +26,18 @@ class KFCWP_CF7
 
     /**
      * @param WPCF7_ContactForm $contact_form Форма.
-     * @param bool              $abort        Чи CF7 перериває відправку (не чіпаємо).
+     * @param bool              $abort        Чи інший плагін перервав відправку.
      * @param WPCF7_Submission  $submission   Сабмішн.
      */
     public function on_submit($contact_form, $abort, $submission)
     {
         if (!is_object($contact_form) || !is_object($submission)) {
+            return;
+        }
+
+        // Інший плагін (антиспам, додаткова валідація) вирішив не приймати
+        // сабміт — тоді і в CRM він їхати не повинен.
+        if ($abort) {
             return;
         }
         if (!method_exists($submission, 'get_posted_data')) {
@@ -67,7 +73,9 @@ class KFCWP_CF7
             'extra'       => $lead['extra'],
         ];
 
-        do_action('catcode_lead_captured', $tg_lead, $result);
+        if (empty($result['duplicate'])) {
+            do_action('catcode_lead_captured', $tg_lead, $result);
+        }
 
         KFCWP_Log::add([
             'form_id'     => $form_id,
@@ -76,7 +84,7 @@ class KFCWP_CF7
             'phone'       => $lead['phone'],
             'email'       => $lead['email'],
             'product'     => $lead['product'] . ('' !== $lead['product_sku'] ? ' (' . $lead['product_sku'] . ')' : ''),
-            'crm_status'  => $result['ok'] ? 'ok' : 'error',
+            'crm_status'  => !empty($result['duplicate']) ? 'dup' : ($result['ok'] ? 'ok' : 'error'),
             'crm_id'      => $result['crm_id'],
             'crm_error'   => $result['ok'] ? '' : ($result['crm']['error'] ?? $result['error']),
             'mail_status' => $this->status($result['mail']),
@@ -150,9 +158,15 @@ class KFCWP_CF7
                     break;
 
                 case 'text':
-                    if (!$name_taken) {
+                    // Ім'я — поле, яке себе так називає; якщо таких нема, перше
+                    // текстове (CF7 часто дає автоназви text-32, і це саме воно).
+                    if (!$name_taken && $this->looks_like_name($tag, $field)) {
                         $data['name'] = $value;
                         $name_taken   = true;
+                        break;
+                    }
+                    if (!isset($data['name']) && !$this->has_name_field($contact_form)) {
+                        $data['name'] = $value;
                         break;
                     }
                     $data[$this->label($tag, $field)] = $value;
@@ -265,6 +279,49 @@ class KFCWP_CF7
         }
 
         return $utm;
+    }
+
+    /**
+     * Чи це поле «ім'я» — за назвою тега або за його плейсхолдером.
+     */
+    protected function looks_like_name($tag, $field)
+    {
+        $haystack = mb_strtolower($field . ' ' . $this->label($tag, $field));
+
+        foreach (['name', 'ім', 'имя', 'ім’я', 'fio', 'пиб', 'піб'] as $needle) {
+            if (false !== mb_strpos($haystack, $needle)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Чи є у формі текстове поле, яке явно називається іменем.
+     */
+    protected function has_name_field($contact_form)
+    {
+        static $cache = [];
+
+        $form_id = method_exists($contact_form, 'id') ? (int) $contact_form->id() : 0;
+
+        if (isset($cache[$form_id])) {
+            return $cache[$form_id];
+        }
+
+        $found = false;
+
+        foreach ((array) $contact_form->scan_form_tags() as $tag) {
+            if ('text' === (string) $tag->basetype && $this->looks_like_name($tag, (string) $tag->name)) {
+                $found = true;
+                break;
+            }
+        }
+
+        $cache[$form_id] = $found;
+
+        return $found;
     }
 
     /**

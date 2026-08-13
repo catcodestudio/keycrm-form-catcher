@@ -117,7 +117,7 @@ class KFCWP_Admin
         echo '<table class="form-table" role="presentation">';
         $this->checkbox_row('mail_enabled', __('Надсилати', 'keycrm-form-catcher'), __('Дублювати кожну заявку на email', 'keycrm-form-catcher'), $cfg['mail_enabled']);
         $this->text_row('mail_to', __('Отримувачі', 'keycrm-form-catcher'), $cfg['mail_to'], 'text', __('Кілька адрес — через кому.', 'keycrm-form-catcher'));
-        $this->text_row('mail_from', __('Відправник', 'keycrm-form-catcher'), $cfg['mail_from'], 'text', __('Наприклад: Letres &lt;no-reply@letres.com.ua&gt;. Порожньо — відправник WordPress за замовчуванням.', 'keycrm-form-catcher'));
+        $this->text_row('mail_from', __('Відправник', 'keycrm-form-catcher'), $cfg['mail_from'], 'text', __('Наприклад: Магазин &lt;no-reply@example.com&gt;. Порожньо — відправник WordPress за замовчуванням.', 'keycrm-form-catcher'));
         echo '</table>';
 
         echo '<h2>' . esc_html__('Дубль у Telegram', 'keycrm-form-catcher') . '</h2>';
@@ -204,9 +204,13 @@ class KFCWP_Admin
 
         foreach ($rows as $row) {
             $client = trim($row->lead_name . ' ' . $row->phone . ' ' . $row->email);
-            $crm    = 'ok' === $row->crm_status
-                ? '✅ #' . $row->crm_id
-                : '❌ ' . $row->crm_error;
+            if ('ok' === $row->crm_status) {
+                $crm = '✅ #' . $row->crm_id;
+            } elseif ('dup' === $row->crm_status) {
+                $crm = '⏭ ' . __('дубль — у CRM не відправлено', 'keycrm-form-catcher');
+            } else {
+                $crm = '❌ ' . $row->crm_error;
+            }
 
             echo '<tr>';
             echo '<td>' . esc_html($row->created_at) . '</td>';
@@ -220,6 +224,11 @@ class KFCWP_Admin
         }
 
         echo '</tbody></table>';
+        echo '<p class="description">' . sprintf(
+            /* translators: %d — кількість рядків */
+            esc_html__('Показано останні %d заявок. Журнал зберігає до 500 записів.', 'keycrm-form-catcher'),
+            count($rows)
+        ) . '</p>';
     }
 
     protected function status_icon($status)
@@ -261,7 +270,7 @@ class KFCWP_Admin
     {
         $cached = get_transient('kfcwp_sources');
 
-        if (is_array($cached)) {
+        if (is_array($cached) && !empty($cached)) {
             return $cached;
         }
 
@@ -293,7 +302,11 @@ class KFCWP_Admin
             }
         }
 
-        set_transient('kfcwp_sources', $sources, HOUR_IN_SECONDS);
+        // Порожній список не кешуємо — інакше після виправлення ключа
+        // селект годину лишався б порожнім.
+        if (!empty($sources)) {
+            set_transient('kfcwp_sources', $sources, HOUR_IN_SECONDS);
+        }
 
         return $sources;
     }
