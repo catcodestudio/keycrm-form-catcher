@@ -66,6 +66,7 @@ class KFCWP_Log
 
         self::maybe_install();
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own log table, no core API for it and caching is not applicable
         $wpdb->insert(
             self::table(),
             [
@@ -96,6 +97,7 @@ class KFCWP_Log
 
         $table = self::table();
 
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own log table, no core API for it and caching is not applicable
         return $wpdb->get_results($wpdb->prepare('SELECT * FROM %i ORDER BY id DESC LIMIT %d', $table, $limit));
     }
 
@@ -104,11 +106,13 @@ class KFCWP_Log
         global $wpdb;
 
         $table = self::table();
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own log table, no core API for it and caching is not applicable
         $edge  = (int) $wpdb->get_var(
             $wpdb->prepare('SELECT id FROM %i ORDER BY id DESC LIMIT 1 OFFSET %d', $table, self::KEEP_ROWS)
         );
 
         if ($edge > 0) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own log table, no core API for it and caching is not applicable
             $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE id <= %d', $table, $edge));
         }
     }

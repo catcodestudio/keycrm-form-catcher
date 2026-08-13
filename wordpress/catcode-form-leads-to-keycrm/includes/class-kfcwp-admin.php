@@ -9,7 +9,7 @@ defined('ABSPATH') || exit;
 
 class KFCWP_Admin
 {
-    const SLUG = 'keycrm-form-catcher';
+    const SLUG = 'catcode-form-leads-to-keycrm';
 
     const CAP = 'manage_options';
 
@@ -23,8 +23,8 @@ class KFCWP_Admin
     public function menu()
     {
         add_options_page(
-            __('KeyCRM Form Catcher', 'keycrm-form-catcher'),
-            __('KeyCRM Form Catcher', 'keycrm-form-catcher'),
+            __('Form Leads to KeyCRM', 'catcode-form-leads-to-keycrm'),
+            __('Form Leads to KeyCRM', 'catcode-form-leads-to-keycrm'),
             self::CAP,
             self::SLUG,
             [$this, 'render']
@@ -34,13 +34,13 @@ class KFCWP_Admin
     public function render()
     {
         if (!current_user_can(self::CAP)) {
-            wp_die(esc_html__('Немає прав', 'keycrm-form-catcher'));
+            wp_die(esc_html__('You are not allowed to do that', 'catcode-form-leads-to-keycrm'));
         }
 
         $cfg = kfcwp_settings();
         $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : 'settings'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-        echo '<div class="wrap"><h1>' . esc_html__('KeyCRM Form Catcher', 'keycrm-form-catcher') . '</h1>';
+        echo '<div class="wrap"><h1>' . esc_html__('Form Leads to KeyCRM', 'catcode-form-leads-to-keycrm') . '</h1>';
 
         if (isset($_GET['kfcwp_msg'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
             $class = !empty($_GET['kfcwp_err']) ? 'notice-error' : 'notice-success'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -54,13 +54,13 @@ class KFCWP_Admin
             '<a href="%s" class="nav-tab %s">%s</a>',
             esc_url(admin_url('options-general.php?page=' . self::SLUG)),
             'log' === $tab ? '' : 'nav-tab-active',
-            esc_html__('Налаштування', 'keycrm-form-catcher')
+            esc_html__('Settings', 'catcode-form-leads-to-keycrm')
         );
         printf(
             '<a href="%s" class="nav-tab %s">%s</a>',
             esc_url(admin_url('options-general.php?page=' . self::SLUG . '&tab=log')),
             'log' === $tab ? 'nav-tab-active' : '',
-            esc_html__('Журнал заявок', 'keycrm-form-catcher')
+            esc_html__('Lead log', 'catcode-form-leads-to-keycrm')
         );
         echo '</h2>';
 
@@ -79,70 +79,70 @@ class KFCWP_Admin
         echo '<input type="hidden" name="action" value="kfcwp_save"/>';
         wp_nonce_field('kfcwp_save');
 
-        echo '<h2>' . esc_html__('KeyCRM', 'keycrm-form-catcher') . '</h2>';
+        echo '<h2>' . esc_html__('KeyCRM', 'catcode-form-leads-to-keycrm') . '</h2>';
         echo '<table class="form-table" role="presentation">';
 
-        $this->text_row('api_key', __('API-ключ', 'keycrm-form-catcher'), $cfg['api_key'], 'password', __('KeyCRM → Налаштування → Відкритий API.', 'keycrm-form-catcher'));
+        $this->text_row('api_key', __('API key', 'catcode-form-leads-to-keycrm'), $cfg['api_key'], 'password', __('KeyCRM → Settings → Open API.', 'catcode-form-leads-to-keycrm'));
 
-        echo '<tr><th scope="row">' . esc_html__('Режим', 'keycrm-form-catcher') . '</th><td>';
+        echo '<tr><th scope="row">' . esc_html__('Mode', 'catcode-form-leads-to-keycrm') . '</th><td>';
         echo '<select name="mode">';
-        foreach (['order' => __('Замовлення (POST /order)', 'keycrm-form-catcher'), 'card' => __('Картка ліда у воронці', 'keycrm-form-catcher')] as $value => $label) {
+        foreach (['order' => __('Order (POST /order)', 'catcode-form-leads-to-keycrm'), 'card' => __('Lead card in a pipeline', 'catcode-form-leads-to-keycrm')] as $value => $label) {
             printf('<option value="%s" %s>%s</option>', esc_attr($value), selected($cfg['mode'], $value, false), esc_html($label));
         }
         echo '</select>';
-        echo '<p class="description">' . esc_html__('Режим «Замовлення» працює без додаткових налаштувань у CRM.', 'keycrm-form-catcher') . '</p>';
+        echo '<p class="description">' . esc_html__('The "Order" mode works without any extra setup in the CRM.', 'catcode-form-leads-to-keycrm') . '</p>';
         echo '</td></tr>';
 
-        echo '<tr><th scope="row">' . esc_html__('Джерело заявок', 'keycrm-form-catcher') . '</th><td>';
+        echo '<tr><th scope="row">' . esc_html__('Lead source', 'catcode-form-leads-to-keycrm') . '</th><td>';
         $sources = $this->sources();
 
         if (!empty($sources)) {
             echo '<select name="source_id">';
-            printf('<option value="0" %s>%s</option>', selected((int) $cfg['source_id'], 0, false), esc_html__('— не передавати —', 'keycrm-form-catcher'));
+            printf('<option value="0" %s>%s</option>', selected((int) $cfg['source_id'], 0, false), esc_html__('— do not send —', 'catcode-form-leads-to-keycrm'));
             foreach ($sources as $id => $name) {
                 printf('<option value="%d" %s>%s (id %d)</option>', (int) $id, selected((int) $cfg['source_id'], (int) $id, false), esc_html($name), (int) $id);
             }
             echo '</select>';
         } else {
             printf('<input type="number" name="source_id" value="%d" class="small-text"/>', (int) $cfg['source_id']);
-            echo ' <span class="description">' . esc_html__('Список джерел підтягнеться після збереження правильного API-ключа.', 'keycrm-form-catcher') . '</span>';
+            echo ' <span class="description">' . esc_html__('The source list appears once a valid API key is saved.', 'catcode-form-leads-to-keycrm') . '</span>';
         }
         echo '</td></tr>';
 
-        $this->text_row('pipeline_id', __('ID воронки (для режиму «картка»)', 'keycrm-form-catcher'), $cfg['pipeline_id'], 'number');
+        $this->text_row('pipeline_id', __('Pipeline ID (for the "lead card" mode)', 'catcode-form-leads-to-keycrm'), $cfg['pipeline_id'], 'number');
 
         echo '</table>';
 
-        echo '<h2>' . esc_html__('Дубль на email', 'keycrm-form-catcher') . '</h2>';
+        echo '<h2>' . esc_html__('Email copy', 'catcode-form-leads-to-keycrm') . '</h2>';
         echo '<table class="form-table" role="presentation">';
-        $this->checkbox_row('mail_enabled', __('Надсилати', 'keycrm-form-catcher'), __('Дублювати кожну заявку на email', 'keycrm-form-catcher'), $cfg['mail_enabled']);
-        $this->text_row('mail_to', __('Отримувачі', 'keycrm-form-catcher'), $cfg['mail_to'], 'text', __('Кілька адрес — через кому.', 'keycrm-form-catcher'));
-        $this->text_row('mail_from', __('Відправник', 'keycrm-form-catcher'), $cfg['mail_from'], 'text', __('Наприклад: Магазин &lt;no-reply@example.com&gt;. Порожньо — відправник WordPress за замовчуванням.', 'keycrm-form-catcher'));
+        $this->checkbox_row('mail_enabled', __('Send', 'catcode-form-leads-to-keycrm'), __('Send a copy of every lead by email', 'catcode-form-leads-to-keycrm'), $cfg['mail_enabled']);
+        $this->text_row('mail_to', __('Recipients', 'catcode-form-leads-to-keycrm'), $cfg['mail_to'], 'text', __('Separate several addresses with commas.', 'catcode-form-leads-to-keycrm'));
+        $this->text_row('mail_from', __('From', 'catcode-form-leads-to-keycrm'), $cfg['mail_from'], 'text', __('For example: Shop &lt;no-reply@example.com&gt;. Empty means the WordPress default sender.', 'catcode-form-leads-to-keycrm'));
         echo '</table>';
 
-        echo '<h2>' . esc_html__('Дубль у Telegram', 'keycrm-form-catcher') . '</h2>';
+        echo '<h2>' . esc_html__('Telegram copy', 'catcode-form-leads-to-keycrm') . '</h2>';
         echo '<table class="form-table" role="presentation">';
-        $this->checkbox_row('tg_enabled', __('Надсилати', 'keycrm-form-catcher'), __('Дублювати заявки в Telegram цим плагіном', 'keycrm-form-catcher'), $cfg['tg_enabled']);
-        $this->text_row('tg_token', __('Токен бота', 'keycrm-form-catcher'), $cfg['tg_token'], 'password');
-        $this->text_row('tg_chats', __('Чати', 'keycrm-form-catcher'), $cfg['tg_chats'], 'text', __('Кілька — через кому. Тема форум-групи: -1001234567890:42', 'keycrm-form-catcher'));
+        $this->checkbox_row('tg_enabled', __('Send', 'catcode-form-leads-to-keycrm'), __('Send lead copies to Telegram from this plugin', 'catcode-form-leads-to-keycrm'), $cfg['tg_enabled']);
+        $this->text_row('tg_token', __('Bot token', 'catcode-form-leads-to-keycrm'), $cfg['tg_token'], 'password');
+        $this->text_row('tg_chats', __('Chats', 'catcode-form-leads-to-keycrm'), $cfg['tg_chats'], 'text', __('Separate several chats with commas. Forum topic: -1001234567890:42', 'catcode-form-leads-to-keycrm'));
 
         if (class_exists('CatCode\\TelegramNotify\\Forms')) {
             echo '<tr><th scope="row"></th><td><p class="description">'
-                . esc_html__('Встановлено Telegram Order Notifications — він уже надсилає заявки з форм зі своїм шаблоном. Щоб не було двох повідомлень, лишіть цей перемикач вимкненим.', 'keycrm-form-catcher')
+                . esc_html__('Telegram Order Notifications is active and already sends form leads with its own template. Leave this switch off to avoid duplicate messages.', 'catcode-form-leads-to-keycrm')
                 . '</p></td></tr>';
         }
         echo '</table>';
 
-        echo '<h2>' . esc_html__('Форми Contact Form 7', 'keycrm-form-catcher') . '</h2>';
+        echo '<h2>' . esc_html__('Contact Form 7 forms', 'catcode-form-leads-to-keycrm') . '</h2>';
         $this->render_forms_table($cfg);
 
-        submit_button(__('Зберегти налаштування', 'keycrm-form-catcher'));
+        submit_button(__('Save settings', 'catcode-form-leads-to-keycrm'));
         echo '</form>';
 
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         echo '<input type="hidden" name="action" value="kfcwp_test"/>';
         wp_nonce_field('kfcwp_test');
-        submit_button(__('Перевірити з’єднання з KeyCRM', 'keycrm-form-catcher'), 'secondary', 'submit', false);
+        submit_button(__('Test connection to KeyCRM', 'catcode-form-leads-to-keycrm'), 'secondary', 'submit', false);
         echo '</form>';
     }
 
@@ -151,16 +151,16 @@ class KFCWP_Admin
         $forms = $this->cf7_forms();
 
         if (empty($forms)) {
-            echo '<p>' . esc_html__('Не знайдено жодної форми Contact Form 7.', 'keycrm-form-catcher') . '</p>';
+            echo '<p>' . esc_html__('No Contact Form 7 forms found.', 'catcode-form-leads-to-keycrm') . '</p>';
 
             return;
         }
 
         echo '<table class="widefat striped" style="max-width:900px">';
         echo '<thead><tr>';
-        echo '<th>' . esc_html__('Форма', 'keycrm-form-catcher') . '</th>';
-        echo '<th>' . esc_html__('Відправляти в CRM', 'keycrm-form-catcher') . '</th>';
-        echo '<th>' . esc_html__('Тип заявки (їде в CRM, лист і Telegram)', 'keycrm-form-catcher') . '</th>';
+        echo '<th>' . esc_html__('Form', 'catcode-form-leads-to-keycrm') . '</th>';
+        echo '<th>' . esc_html__('Send to CRM', 'catcode-form-leads-to-keycrm') . '</th>';
+        echo '<th>' . esc_html__('Lead type (goes to the CRM, email and Telegram)', 'catcode-form-leads-to-keycrm') . '</th>';
         echo '</tr></thead><tbody>';
 
         foreach ($forms as $id => $title) {
@@ -183,20 +183,20 @@ class KFCWP_Admin
         $rows = KFCWP_Log::recent(100);
 
         if (empty($rows)) {
-            echo '<p>' . esc_html__('Заявок ще не було.', 'keycrm-form-catcher') . '</p>';
+            echo '<p>' . esc_html__('No leads yet.', 'catcode-form-leads-to-keycrm') . '</p>';
 
             return;
         }
 
         echo '<table class="widefat striped"><thead><tr>';
         foreach ([
-            __('Дата', 'keycrm-form-catcher'),
-            __('Тип заявки', 'keycrm-form-catcher'),
-            __('Клієнт', 'keycrm-form-catcher'),
-            __('Товар', 'keycrm-form-catcher'),
-            __('KeyCRM', 'keycrm-form-catcher'),
-            __('Email', 'keycrm-form-catcher'),
-            __('Telegram', 'keycrm-form-catcher'),
+            __('Date', 'catcode-form-leads-to-keycrm'),
+            __('Lead type', 'catcode-form-leads-to-keycrm'),
+            __('Customer', 'catcode-form-leads-to-keycrm'),
+            __('Product', 'catcode-form-leads-to-keycrm'),
+            __('KeyCRM', 'catcode-form-leads-to-keycrm'),
+            __('Email', 'catcode-form-leads-to-keycrm'),
+            __('Telegram', 'catcode-form-leads-to-keycrm'),
         ] as $th) {
             echo '<th>' . esc_html($th) . '</th>';
         }
@@ -207,7 +207,7 @@ class KFCWP_Admin
             if ('ok' === $row->crm_status) {
                 $crm = '✅ #' . $row->crm_id;
             } elseif ('dup' === $row->crm_status) {
-                $crm = '⏭ ' . __('дубль — у CRM не відправлено', 'keycrm-form-catcher');
+                $crm = '⏭ ' . __('duplicate — not sent to the CRM', 'catcode-form-leads-to-keycrm');
             } else {
                 $crm = '❌ ' . $row->crm_error;
             }
@@ -225,8 +225,8 @@ class KFCWP_Admin
 
         echo '</tbody></table>';
         echo '<p class="description">' . sprintf(
-            /* translators: %d — кількість рядків */
-            esc_html__('Показано останні %d заявок. Журнал зберігає до 500 записів.', 'keycrm-form-catcher'),
+            /* translators: %d: number of rows shown */
+            esc_html__('Showing the last %d leads. The log keeps up to 500 records.', 'catcode-form-leads-to-keycrm'),
             count($rows)
         ) . '</p>';
     }
@@ -314,7 +314,7 @@ class KFCWP_Admin
     public function handle_save()
     {
         if (!current_user_can(self::CAP)) {
-            wp_die(esc_html__('Немає прав', 'keycrm-form-catcher'));
+            wp_die(esc_html__('You are not allowed to do that', 'catcode-form-leads-to-keycrm'));
         }
         check_admin_referer('kfcwp_save');
 
@@ -361,13 +361,13 @@ class KFCWP_Admin
 
         delete_transient('kfcwp_sources');
 
-        $this->redirect(__('Налаштування збережено.', 'keycrm-form-catcher'), false);
+        $this->redirect(__('Settings saved.', 'catcode-form-leads-to-keycrm'), false);
     }
 
     public function handle_test()
     {
         if (!current_user_can(self::CAP)) {
-            wp_die(esc_html__('Немає прав', 'keycrm-form-catcher'));
+            wp_die(esc_html__('You are not allowed to do that', 'catcode-form-leads-to-keycrm'));
         }
         check_admin_referer('kfcwp_test');
 
@@ -390,13 +390,20 @@ class KFCWP_Admin
 
         if (200 === $code) {
             delete_transient('kfcwp_sources');
-            $this->redirect(__('З’єднання з KeyCRM працює.', 'keycrm-form-catcher'), false);
+            $this->redirect(__('Connection to KeyCRM works.', 'catcode-form-leads-to-keycrm'), false);
         }
 
         $body    = json_decode((string) wp_remote_retrieve_body($response), true);
         $message = is_array($body) && isset($body['message']) ? $body['message'] : 'HTTP ' . $code;
 
-        $this->redirect(sprintf(__('KeyCRM відповів помилкою: %s', 'keycrm-form-catcher'), $message), true);
+        $this->redirect(
+            sprintf(
+                /* translators: %s: error message returned by the KeyCRM API */
+                __('KeyCRM returned an error: %s', 'catcode-form-leads-to-keycrm'),
+                $message
+            ),
+            true
+        );
     }
 
     protected function redirect($message, $is_error)
@@ -416,7 +423,7 @@ class KFCWP_Admin
 
     protected function text_row($name, $label, $value, $type = 'text', $description = '')
     {
-        $placeholder = 'password' === $type && '' !== $value ? __('збережено — лишіть порожнім, щоб не змінювати', 'keycrm-form-catcher') : '';
+        $placeholder = 'password' === $type && '' !== $value ? __('saved — leave empty to keep it', 'catcode-form-leads-to-keycrm') : '';
 
         echo '<tr><th scope="row"><label for="kfcwp-' . esc_attr($name) . '">' . esc_html($label) . '</label></th><td>';
         printf(

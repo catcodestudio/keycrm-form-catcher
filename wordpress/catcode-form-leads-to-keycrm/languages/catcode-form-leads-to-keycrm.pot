@@ -1,0 +1,252 @@
+# Copyright (C) 2026 CatCode
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: CatCode Form Leads to KeyCRM for Contact Form 7 1.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/catcode-form-leads-to-keycrm\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-08-13T07:22:11+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: catcode-form-leads-to-keycrm\n"
+
+#. Plugin Name of the plugin
+#: catcode-form-leads-to-keycrm.php
+msgid "CatCode Form Leads to KeyCRM for Contact Form 7"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: catcode-form-leads-to-keycrm.php
+msgid "https://catcode.com.ua/modules/keycrm-form-catcher/"
+msgstr ""
+
+#. Description of the plugin
+#: catcode-form-leads-to-keycrm.php
+msgid "Sends Contact Form 7 submissions to KeyCRM as orders or lead cards, with the product SKU, UTM tags, an email copy, a Telegram copy and a log of every lead."
+msgstr ""
+
+#. Author of the plugin
+#: catcode-form-leads-to-keycrm.php
+msgid "CatCode"
+msgstr ""
+
+#. Author URI of the plugin
+#: catcode-form-leads-to-keycrm.php
+msgid "https://catcode.com.ua"
+msgstr ""
+
+#. translators: %s: site name
+#: catcode-form-leads-to-keycrm.php:113
+#, php-format
+msgid "New lead from %s"
+msgstr ""
+
+#: catcode-form-leads-to-keycrm.php:256
+msgid "wp_mail() returned false"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:26
+#: includes/class-kfcwp-admin.php:27
+#: includes/class-kfcwp-admin.php:43
+msgid "Form Leads to KeyCRM"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:37
+#: includes/class-kfcwp-admin.php:317
+#: includes/class-kfcwp-admin.php:370
+msgid "You are not allowed to do that"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:57
+msgid "Settings"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:63
+msgid "Lead log"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:82
+#: includes/class-kfcwp-admin.php:197
+msgid "KeyCRM"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:85
+msgid "API key"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:85
+msgid "KeyCRM → Settings → Open API."
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:87
+msgid "Mode"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:89
+msgid "Order (POST /order)"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:89
+msgid "Lead card in a pipeline"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:93
+msgid "The \"Order\" mode works without any extra setup in the CRM."
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:96
+msgid "Lead source"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:101
+msgid "— do not send —"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:108
+msgid "The source list appears once a valid API key is saved."
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:112
+msgid "Pipeline ID (for the \"lead card\" mode)"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:116
+msgid "Email copy"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:118
+#: includes/class-kfcwp-admin.php:125
+msgid "Send"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:118
+msgid "Send a copy of every lead by email"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:119
+msgid "Recipients"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:119
+msgid "Separate several addresses with commas."
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:120
+msgid "From"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:120
+msgid "For example: Shop &lt;no-reply@example.com&gt;. Empty means the WordPress default sender."
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:123
+msgid "Telegram copy"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:125
+msgid "Send lead copies to Telegram from this plugin"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:126
+msgid "Bot token"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:127
+msgid "Chats"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:127
+msgid "Separate several chats with commas. Forum topic: -1001234567890:42"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:131
+msgid "Telegram Order Notifications is active and already sends form leads with its own template. Leave this switch off to avoid duplicate messages."
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:136
+msgid "Contact Form 7 forms"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:139
+msgid "Save settings"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:145
+msgid "Test connection to KeyCRM"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:154
+msgid "No Contact Form 7 forms found."
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:161
+msgid "Form"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:162
+msgid "Send to CRM"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:163
+msgid "Lead type (goes to the CRM, email and Telegram)"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:186
+msgid "No leads yet."
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:193
+msgid "Date"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:194
+msgid "Lead type"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:195
+msgid "Customer"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:196
+msgid "Product"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:198
+msgid "Email"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:199
+msgid "Telegram"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:210
+msgid "duplicate — not sent to the CRM"
+msgstr ""
+
+#. translators: %d: number of rows shown
+#: includes/class-kfcwp-admin.php:229
+#, php-format
+msgid "Showing the last %d leads. The log keeps up to 500 records."
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:364
+msgid "Settings saved."
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:393
+msgid "Connection to KeyCRM works."
+msgstr ""
+
+#. translators: %s: error message returned by the KeyCRM API
+#: includes/class-kfcwp-admin.php:402
+#, php-format
+msgid "KeyCRM returned an error: %s"
+msgstr ""
+
+#: includes/class-kfcwp-admin.php:426
+msgid "saved — leave empty to keep it"
+msgstr ""

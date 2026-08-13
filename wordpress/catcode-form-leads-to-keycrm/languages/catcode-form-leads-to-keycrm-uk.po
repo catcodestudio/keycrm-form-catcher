@@ -1,0 +1,173 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Form Leads to KeyCRM\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+
+msgid "API key"
+msgstr "API-ключ"
+
+msgid "Bot token"
+msgstr "Токен бота"
+
+msgid "Chats"
+msgstr "Чати"
+
+msgid "Connection to KeyCRM works."
+msgstr "З’єднання з KeyCRM працює."
+
+msgid "Contact Form 7 forms"
+msgstr "Форми Contact Form 7"
+
+msgid "Customer"
+msgstr "Клієнт"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Email copy"
+msgstr "Дубль на email"
+
+msgid "For example: Shop &lt;no-reply@example.com&gt;. Empty means the WordPress default sender."
+msgstr "Наприклад: Магазин &lt;no-reply@example.com&gt;. Порожньо — відправник WordPress за замовчуванням."
+
+msgid "Form"
+msgstr "Форма"
+
+msgid "Form Leads to KeyCRM"
+msgstr "KeyCRM Form Catcher"
+
+msgid "From"
+msgstr "Відправник"
+
+msgid "KeyCRM"
+msgstr "KeyCRM"
+
+msgid "KeyCRM returned an error: %s"
+msgstr "KeyCRM відповів помилкою: %s"
+
+msgid "KeyCRM → Settings → Open API."
+msgstr "KeyCRM → Налаштування → Відкритий API."
+
+msgid "Lead card in a pipeline"
+msgstr "Картка ліда у воронці"
+
+msgid "Lead log"
+msgstr "Журнал заявок"
+
+msgid "Lead source"
+msgstr "Джерело заявок"
+
+msgid "Lead type"
+msgstr "Тип заявки"
+
+msgid "Lead type (goes to the CRM, email and Telegram)"
+msgstr "Тип заявки (їде в CRM, лист і Telegram)"
+
+msgid "Mode"
+msgstr "Режим"
+
+msgid "New lead from %s"
+msgstr "Нова заявка з сайту %s"
+
+msgid "No Contact Form 7 forms found."
+msgstr "Не знайдено жодної форми Contact Form 7."
+
+msgid "No leads yet."
+msgstr "Заявок ще не було."
+
+msgid "Order (POST /order)"
+msgstr "Замовлення (POST /order)"
+
+msgid "Pipeline ID (for the \"lead card\" mode)"
+msgstr "ID воронки (для режиму «картка»)"
+
+msgid "Product"
+msgstr "Товар"
+
+msgid "Recipients"
+msgstr "Отримувачі"
+
+msgid "Save settings"
+msgstr "Зберегти налаштування"
+
+msgid "Send"
+msgstr "Надсилати"
+
+msgid "Send a copy of every lead by email"
+msgstr "Дублювати кожну заявку на email"
+
+msgid "Send lead copies to Telegram from this plugin"
+msgstr "Дублювати заявки в Telegram цим плагіном"
+
+msgid "Send to CRM"
+msgstr "Відправляти в CRM"
+
+msgid "Separate several addresses with commas."
+msgstr "Кілька адрес — через кому."
+
+msgid "Separate several chats with commas. Forum topic: -1001234567890:42"
+msgstr "Кілька — через кому. Тема форум-групи: -1001234567890:42"
+
+msgid "Settings"
+msgstr "Налаштування"
+
+msgid "Settings saved."
+msgstr "Налаштування збережено."
+
+msgid "Showing the last %d leads. The log keeps up to 500 records."
+msgstr "Показано останні %d заявок. Журнал зберігає до 500 записів."
+
+msgid "Telegram"
+msgstr "Telegram"
+
+msgid "Telegram Order Notifications is active and already sends form leads with its own template. Leave this switch off to avoid duplicate messages."
+msgstr "Встановлено Telegram Order Notifications — він уже надсилає заявки з форм зі своїм шаблоном. Щоб не було двох повідомлень, лишіть цей перемикач вимкненим."
+
+msgid "Telegram copy"
+msgstr "Дубль у Telegram"
+
+msgid "Test connection to KeyCRM"
+msgstr "Перевірити з’єднання з KeyCRM"
+
+msgid "The \"Order\" mode works without any extra setup in the CRM."
+msgstr "Режим «Замовлення» працює без додаткових налаштувань у CRM."
+
+msgid "The source list appears once a valid API key is saved."
+msgstr "Список джерел підтягнеться після збереження правильного API-ключа."
+
+msgid "You are not allowed to do that"
+msgstr "Немає прав"
+
+msgid "duplicate — not sent to the CRM"
+msgstr "дубль — у CRM не відправлено"
+
+msgid "saved — leave empty to keep it"
+msgstr "збережено — лишіть порожнім, щоб не змінювати"
+
+msgid "wp_mail() returned false"
+msgstr "wp_mail() повернув false"
+
+msgid "— do not send —"
+msgstr "— не передавати —"
+
+msgid "CatCode Form Leads to KeyCRM for Contact Form 7"
+msgstr "CatCode: заявки з форм у KeyCRM для Contact Form 7"
+
+msgid "https://catcode.com.ua/modules/keycrm-form-catcher/"
+msgstr "https://catcode.com.ua/modules/keycrm-form-catcher/"
+
+msgid "Sends Contact Form 7 submissions to KeyCRM as orders or lead cards, with the product SKU, UTM tags, an email copy, a Telegram copy and a log of every lead."
+msgstr "Заявки з форм Contact Form 7 їдуть у KeyCRM замовленням або карткою ліда — з артикулом товару, UTM-мітками, дублем на email і в Telegram та журналом усіх заявок."
+
+msgid "CatCode"
+msgstr "CatCode"
+
+msgid "https://catcode.com.ua"
+msgstr "https://catcode.com.ua"

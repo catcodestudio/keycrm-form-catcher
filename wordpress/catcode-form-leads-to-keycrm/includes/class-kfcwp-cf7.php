@@ -19,6 +19,9 @@ class KFCWP_CF7
 
     const PRODUCT_SKU_FIELDS = ['product-sku', 'product_sku', 'sku'];
 
+    /** Шаблон поточної форми — з нього беремо людські підписи полів. */
+    protected $template = '';
+
     public function __construct()
     {
         add_action('wpcf7_before_send_mail', [$this, 'on_submit'], 20, 3);
@@ -54,7 +57,7 @@ class KFCWP_CF7
 
         kfcwp_load_core();
 
-        $result = kfc_process($data);
+        $result = catcode_kfc_process($data);
         $lead   = $result['lead'];
 
         // Дозволяємо іншим модулям (напр. Telegram Order Notifications)
@@ -104,10 +107,16 @@ class KFCWP_CF7
         $form_id = method_exists($contact_form, 'id') ? (int) $contact_form->id() : 0;
         $title   = method_exists($contact_form, 'title') ? (string) $contact_form->title() : '';
 
+        $this->template = method_exists($contact_form, 'prop') ? (string) $contact_form->prop('form') : '';
+
+        $page_url = (string) $submission->get_meta('url');
+        $referrer = isset($_SERVER['HTTP_REFERER']) ? esc_url_raw(wp_unslash($_SERVER['HTTP_REFERER'])) : '';
+
         $data = [
             'type'     => kfcwp_form_type($form_id, $title),
-            'page_url' => (string) $submission->get_meta('url'),
-            'referrer' => isset($_SERVER['HTTP_REFERER']) ? esc_url_raw(wp_unslash($_SERVER['HTTP_REFERER'])) : '',
+            'page_url' => $page_url,
+            // Referrer тієї ж сторінки — шум у коментарі менеджера.
+            'referrer' => $referrer === $page_url ? '' : $referrer,
         ];
 
         $product_id   = 0;
@@ -184,12 +193,16 @@ class KFCWP_CF7
 
         // Приховані поля повз теги CF7 (наприклад <input type="hidden" name="product-id">).
         foreach (self::PRODUCT_ID_FIELDS as $field) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Contact Form 7 has already verified and processed this submission.
             if (0 === $product_id && !empty($_POST[$field])) {
+                // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Contact Form 7 has already verified and processed this submission.
                 $product_id = (int) sanitize_text_field(wp_unslash($_POST[$field]));
             }
         }
         foreach (self::PRODUCT_SKU_FIELDS as $field) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Contact Form 7 has already verified and processed this submission.
             if ('' === $product_sku && !empty($_POST[$field])) {
+                // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Contact Form 7 has already verified and processed this submission.
                 $product_sku = sanitize_text_field(wp_unslash($_POST[$field]));
             }
         }
@@ -286,7 +299,7 @@ class KFCWP_CF7
      */
     protected function looks_like_name($tag, $field)
     {
-        $haystack = mb_strtolower($field . ' ' . $this->label($tag, $field));
+        $haystack = mb_strtolower($field . ' ' . $this->template_label($field) . ' ' . $this->tag_placeholder($tag));
 
         foreach (['name', 'ім', 'имя', 'ім’я', 'fio', 'пиб', 'піб'] as $needle) {
             if (false !== mb_strpos($haystack, $needle)) {
@@ -295,6 +308,13 @@ class KFCWP_CF7
         }
 
         return false;
+    }
+
+    protected function tag_placeholder($tag)
+    {
+        $values = isset($tag->values) ? (array) $tag->values : [];
+
+        return isset($values[0]) ? trim((string) $values[0]) : '';
     }
 
     /**
@@ -325,14 +345,41 @@ class KFCWP_CF7
     }
 
     /**
-     * Людський підпис поля: плейсхолдер тега, інакше його назва.
+     * Людський підпис поля: те, що написано біля нього у формі, інакше
+     * плейсхолдер тега, інакше технічна назва (your-city).
      */
     protected function label($tag, $field)
     {
+        $label = $this->template_label($field);
+
+        if ('' !== $label) {
+            return $label;
+        }
+
         $values = isset($tag->values) ? (array) $tag->values : [];
         $label  = isset($values[0]) ? trim((string) $values[0]) : '';
 
         return '' !== $label ? $label : $field;
+    }
+
+    /**
+     * Підпис поля з шаблону форми: текст, що стоїть перед тегом у тому ж рядку.
+     */
+    protected function template_label($field)
+    {
+        if ('' === $this->template) {
+            return '';
+        }
+
+        $pattern = '/([^\r\n]*)\[[a-z]+\*?\s+' . preg_quote($field, '/') . '[\s\]]/u';
+
+        if (!preg_match($pattern, $this->template, $m)) {
+            return '';
+        }
+
+        $label = trim(wp_strip_all_tags($m[1]));
+
+        return trim($label, " \t:*");
     }
 
     protected function status(array $result)
